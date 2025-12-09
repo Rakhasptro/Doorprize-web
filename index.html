@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dorprize</title>
+  <style>
+    :root{ --bg:#0b1221; --card:#ffffff; --accent:#ff5a5f; --accent2:#ffd166; }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, Arial, sans-serif;
+      background: linear-gradient(180deg,#071020 0%, #0b1221 100%);
+      color:#0b1221;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px 20px;
+    }
+    .stage{
+      width:100%;
+      max-width:920px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border-radius:18px;
+      padding:28px;
+      box-shadow: 0 10px 40px rgba(2,6,23,0.7);
+      position:relative;
+      overflow:hidden;
+      color:#fff;
+    }
+    header{display:flex;align-items:center;gap:18px}
+    .logo{width:72px;height:72px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background:linear-gradient(135deg,var(--accent),#ff8fa3);box-shadow:0 6px 18px rgba(255,90,95,0.14)}
+    h1{margin:0;font-size:20px}
+    .subtitle{opacity:0.9;margin-top:6px;font-size:14px}
+    .content{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px}
+    .left{flex:1 1 360px}
+    .right{flex:1 1 420px;background:rgba(255,255,255,0.03);padding:18px;border-radius:12px}
+    .prize{font-size:28px;font-weight:800;color:var(--accent);letter-spacing:0.4px}
+    .spark{color:var(--accent2);font-weight:700}
+    label{display:block;margin-top:12px;font-size:13px;color:rgba(255,255,255,0.9)}
+    input{width:100%;padding:12px;margin-top:6px;border-radius:10px;border:0;background:rgba(255,255,255,0.06);color:#fff;font-size:14px}
+    /* Custom select component */
+    .custom-select{position:relative}
+    .cs-trigger{
+      width:100%;text-align:left;padding:12px;border-radius:10px;border:0;background:rgba(255,255,255,0.04);color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between
+    }
+    .cs-trigger::after{content:"";width:10px;height:10px;border-right:2px solid rgba(255,255,255,0.9);border-bottom:2px solid rgba(255,255,255,0.9);transform:rotate(45deg);margin-left:12px;opacity:0.95}
+    .custom-select[aria-expanded="true"] .cs-trigger::after{transform:rotate(-135deg)}
+    .cs-options{
+      position:absolute;left:0;right:0;top:calc(100% + 8px);background:linear-gradient(180deg, rgba(2,6,23,0.95), rgba(2,6,23,0.98));border-radius:10px;padding:8px 6px;box-shadow:0 10px 30px rgba(2,6,23,0.6);z-index:40;max-height:220px;overflow:auto;backdrop-filter: blur(6px)
+    }
+    .cs-options li{list-style:none;padding:10px 12px;border-radius:8px;margin:4px 6px;color:#fff;cursor:pointer}
+    .cs-options li[aria-selected="true"]{background:rgba(255,255,255,0.06);font-weight:700}
+    .cs-options li:hover{background:rgba(255,255,255,0.04);transform:translateY(-1px)}
+    /* placeholder look */
+    .cs-options li[data-value=""]{color:rgba(255,255,255,0.6);font-weight:600}
+    /* ensure hidden attribute hides accessibly */
+    .cs-options[hidden]{display:none}
+    .btn{
+      margin-top:16px;padding:12px 16px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--accent),#ff8fa3);color:#fff;font-weight:800;cursor:pointer;width:100%;font-size:16px
+    }
+    .note{margin-top:12px;background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;font-size:50px;color:rgba(255,255,255,0.85)}
+    .disclaimer{margin-top:10px;background:#111827;padding:10px;border-radius:8px;font-size:13px;color:#fca5a5}
+    .success{display:none;margin-top:12px;padding:14px;border-radius:10px;background:linear-gradient(90deg,#16a34a33,#a7f3d033);color:#d1fae5;font-weight:700}
+    footer{margin-top:18px;text-align:center;color:rgba(255,255,255,0.6);font-size:12px}
+    /* confetti canvas fills container */
+    #confetti-canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+    @media(max-width:720px){.content{flex-direction:column}.left,.right{flex:1 1 100%}}
+  </style>
+</head>
+<body>
+
+<div class="stage" role="main">
+  <canvas id="confetti-canvas"></canvas>
+  <header>
+    <div class="logo">🎉</div>
+    <div>
+      <h1>Hadiah Tunai Rp 50.000.000</h1>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="left">
+      <div class="prize">Rp 50.000.000 <span class="spark">+ Bonus</span></div>
+      <p class="note">Selamat anda mendapatkan hadiah, isi data diri untuk claim hadiah</p>
+    </div>
+
+    <div class="right">
+      <form id="claim-form">
+        <label for="name">Nama Lengkap</label>
+        <input id="name" name="name" type="text" placeholder="Masukkan nama" required>
+
+        <label for="email">Alamat Email</label>
+        <input id="email" name="email" type="email" placeholder="name@contoh.com" required>
+
+        <label for="phone">Nomor Handphone</label>
+        <input id="phone" name="phone" type="tel" placeholder="08xxxxxxxxxx" required>
+
+        <label for="bank" id="bank-label">Nama Bank</label>
+        <!-- Custom styled dropdown to allow full styling of the options panel -->
+        <div class="custom-select" id="bank-select" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="bank-label" tabindex="0">
+          <button type="button" class="cs-trigger" id="bank-trigger" aria-controls="bank-list">Pilih bank</button>
+          <ul class="cs-options" id="bank-list" role="listbox" tabindex="-1" hidden>
+            <li role="option" data-value="" aria-selected="true">Pilih bank</li>
+            <li role="option" data-value="Bank A">BCA</li>
+            <li role="option" data-value="Bank B">BRI</li>
+            <li role="option" data-value="Bank C">Lainnya</li>
+          </ul>
+          <input type="hidden" name="bank" id="bank" required>
+        </div>
+
+        <label for="account">Nomor Rekening</label>
+        <input id="account" name="account" type="text" placeholder="1234xxxx" required>
+
+
+        <button class="btn" type="submit">Klaim — Dapatkan Hadiah!</button>
+
+        <div id="success" class="success">Klaim berhasil! Konfirmasi sudah dikirim ke email Anda.</div>
+      </form>
+    </div>
+  </div>
+
+  <footer>©Doorprize Kita • 2025</footer>
+</div>
+
+<script>
+// Simple confetti animation (no external libs)
+(function(){
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  function resize(){ W = canvas.width = canvas.clientWidth; H = canvas.height = canvas.clientHeight }
+  window.addEventListener('resize', resize); resize();
+
+  function rand(min,max){return Math.random()*(max-min)+min}
+  function createParticle(){
+    return {
+      x: rand(0,W), y: rand(-H,0), w: rand(6,12), h: rand(8,18),
+      vx: rand(-0.6,0.6), vy: rand(1,3), rot: rand(0,360), vr: rand(-6,6),
+      color: ['#ff5a5f','#ff8fa3','#ffd166','#6ee7b7','#60a5fa'][Math.floor(rand(0,5))]
+    }
+  }
+  for(let i=0;i<90;i++) particles.push(createParticle());
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach((p,i)=>{
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if(p.y > H + 20){ particles[i] = createParticle(); particles[i].y = -20 }
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  // Trigger confetti burst on successful (simulated) claim
+  const form = document.getElementById('claim-form');
+  const success = document.getElementById('success');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    // Basic client-side validation already handled by required attributes
+    success.style.display = 'block';
+    // temporarily increase particle count for burst
+    for(let i=0;i<40;i++) particles.push(createParticle());
+    setTimeout(()=>{ // reduce after a while
+      particles = particles.slice(0,90);
+    },3500);
+  });
+
+  // --- Custom select behavior for bank field ---
+  const bankSelect = document.getElementById('bank-select');
+  const bankTrigger = document.getElementById('bank-trigger');
+  const bankList = document.getElementById('bank-list');
+  const bankInput = document.getElementById('bank');
+
+  function closeBank(){ bankList.hidden = true; bankSelect.setAttribute('aria-expanded','false'); }
+  function openBank(){ bankList.hidden = false; bankSelect.setAttribute('aria-expanded','true'); bankList.focus(); }
+
+  // toggle on trigger click
+  bankTrigger.addEventListener('click', (ev)=>{
+    ev.stopPropagation();
+    if(bankList.hidden) openBank(); else closeBank();
+  });
+
+  // click on options
+  bankList.addEventListener('click', function(ev){
+    const li = ev.target.closest('li[role="option"]');
+    if(!li) return;
+    const value = li.getAttribute('data-value');
+    // set visual selected
+    bankList.querySelectorAll('li').forEach(n=>n.setAttribute('aria-selected','false'));
+    li.setAttribute('aria-selected','true');
+    bankTrigger.textContent = li.textContent;
+    bankInput.value = value;
+    closeBank();
+  });
+
+  // close when clicking outside
+  document.addEventListener('click', function(e){ if(!bankSelect.contains(e.target)) closeBank(); });
+
+  // keyboard navigation
+  bankSelect.addEventListener('keydown', function(e){
+    const items = Array.from(bankList.querySelectorAll('li'));
+    const current = items.findIndex(i=>i.getAttribute('aria-selected')==='true');
+    if(e.key==='ArrowDown'){
+      e.preventDefault();
+      if(bankList.hidden) openBank();
+      const next = Math.min(items.length-1, Math.max(0, current+1));
+      items.forEach(i=>i.setAttribute('aria-selected','false'));
+      items[next].setAttribute('aria-selected','true');
+      items[next].scrollIntoView({block:'nearest'});
+    } else if(e.key==='ArrowUp'){
+      e.preventDefault();
+      if(bankList.hidden) openBank();
+      const prev = Math.max(0, current-1);
+      items.forEach(i=>i.setAttribute('aria-selected','false'));
+      items[prev].setAttribute('aria-selected','true');
+      items[prev].scrollIntoView({block:'nearest'});
+    } else if(e.key==='Enter' || e.key===' '){
+      e.preventDefault();
+      if(bankList.hidden){ openBank(); } else {
+        const sel = items.find(i=>i.getAttribute('aria-selected')==='true')||items[0];
+        sel && bankTrigger.textContent && (bankTrigger.textContent = sel.textContent);
+        if(sel){ bankInput.value = sel.getAttribute('data-value'); }
+        closeBank();
+      }
+    } else if(e.key==='Escape'){
+      closeBank();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
